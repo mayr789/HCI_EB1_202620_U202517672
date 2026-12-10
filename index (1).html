@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OptiViaje — Optimización de Trayectos</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ==================== BARRA DE NAVEGACIÓN ==================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 18h14a2 2 0 0 0 2-2V8a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v8a2 2 0 0 0 2 2Z"/>
+          <path d="M3 11h18"/>
+          <circle cx="7.5" cy="15" r="1"/>
+          <circle cx="16.5" cy="15" r="1"/>
+          <path d="M6 18v2M18 18v2"/>
+        </svg>
+      </div>
+      <div>
+        <h1>OptiViaje</h1>
+        <span class="brand-sub">Antes, durante y después de tu trayecto</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Pantallas de OptiViaje">
+      <button class="nav-btn active" type="button" data-screen="screen-1">1. Mi Trayecto</button>
+      <button class="nav-btn" type="button" data-screen="screen-2">2. Notificaciones</button>
+      <button class="nav-btn" type="button" data-screen="screen-3">3. Tiempo</button>
+    </nav>
+  </header>
+
+  <main class="app-container">
+    <!-- ================================================================ -->
+    <!-- PANTALLA 1: RUTA, ENTRADA, PAGO, COSTOS Y MAPA PRINCIPAL         -->
+    <!-- ================================================================ -->
+    <section id="screen-1" class="screen active" aria-label="Mi trayecto y ruta principal">
+      <!-- Recuadro de búsqueda con ruta seleccionada -->
+      <div class="card search-route-card">
+        <label for="route-search-input" class="field-label">Ruta seleccionada</label>
+        <div class="search-bar-wrap">
+          <svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="route-search-input"
+            value="Terminal Norte → Centro Histórico (Línea Azul 104)"
+            placeholder="Buscar o cambiar ruta seleccionada..."
+            autocomplete="off"
+          />
+          <button id="btn-search-route" class="btn-orange" type="button">Actualizar</button>
+        </div>
+        <div class="quick-routes" aria-label="Rutas rápidas">
+          <span>Rutas recientes:</span>
+          <button type="button" class="route-pill active" data-route="Terminal Norte → Centro Histórico (Línea Azul 104)">Terminal Norte → Centro</button>
+          <button type="button" class="route-pill" data-route="Av. Universitaria → Estación Sur (Corredor 208)">Universitaria → Estación Sur</button>
+          <button type="button" class="route-pill" data-route="Miraflores → Aeropuerto Express (Bus 301)">Miraflores → Aeropuerto</button>
+        </div>
+      </div>
+
+      <!-- Dos recuadros: Tipo de entrada (Silla de ruedas) + Seguimiento de pago -->
+      <div class="two-col-grid">
+        <!-- Recuadro 1: Tipo de entrada -->
+        <div class="card entry-card">
+          <div class="card-header-row">
+            <h2>Tipo de entrada</h2>
+            <span class="badge-blue">Accesibilidad Activa</span>
+          </div>
+          <div class="entry-content">
+            <div class="wheelchair-badge" aria-label="Entrada preferencial para silla de ruedas">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="4.5" r="2"/>
+                <path d="M12 7v5h4.5l2 5.5"/>
+                <path d="M9.5 11.5a4.5 4.5 0 1 0 5.3 6.2"/>
+                <path d="M12 10h3.5"/>
+              </svg>
+            </div>
+            <div class="entry-details">
+              <h3>Entrada Preferencial — Silla de Ruedas</h3>
+              <p>Rampa hidráulica reservada, espacio anclado en zona baja y prioridad de abordaje confirmada.</p>
+              <div class="entry-tags">
+                <span>Boleto #OV-4821</span>
+                <span>Puerta 1 (Nivel piso)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recuadro 2: Seguimiento de pago -->
+        <div class="card payment-card">
+          <div class="card-header-row">
+            <h2>Seguimiento de pago</h2>
+            <button id="btn-cycle-payment" class="btn-outline-sm" type="button">Simular avance</button>
+          </div>
+
+          <div class="payment-stepper" id="payment-stepper" data-step="3">
+            <div class="stepper-track">
+              <div class="stepper-segment seg-red active" id="seg-red"></div>
+              <div class="stepper-segment seg-yellow active" id="seg-yellow"></div>
+              <div class="stepper-segment seg-green active" id="seg-green"></div>
+            </div>
+            <div class="stepper-nodes">
+              <div class="step-item" data-step-node="1">
+                <span class="dot dot-red">1</span>
+                <strong>Envío</strong>
+                <small>Solicitud enviada</small>
+              </div>
+              <div class="step-item" data-step-node="2">
+                <span class="dot dot-yellow">2</span>
+                <strong>Proceso</strong>
+                <small>Validando saldo</small>
+              </div>
+              <div class="step-item" data-step-node="3">
+                <span class="dot dot-green">3</span>
+                <strong>Verificación</strong>
+                <small>Pago confirmado</small>
+              </div>
+            </div>
+          </div>
+
+          <p class="payment-note" id="payment-status-text">
+            Estado actual: <strong>Verificación completada</strong> — Pase QR listo para abordar.
+          </p>
+        </div>
+      </div>
+
+      <!-- Sección Costo: Ruta alterna -> Ruta alterna -> Ruta principal (con precio y bus) -->
+      <div class="card cost-card">
+        <div class="card-header-row">
+          <h2>Costo de rutas en bus</h2>
+          <span class="hint-text">Haz clic en una ruta para resaltarla en el mapa</span>
+        </div>
+
+        <div id="cost-routes-list" class="cost-routes-list">
+          <!-- Renderizado desde app.js -->
+        </div>
+      </div>
+
+      <!-- Mapa de la Ruta Principal (estilo Google Maps) -->
+      <div class="card map-card">
+        <div class="card-header-row">
+          <div>
+            <h2>Mapa de la ruta principal</h2>
+            <p class="sub-caption" id="main-map-caption">Recorrido activo: Terminal Norte → Centro Histórico (11.4 km • 24 min)</p>
+          </div>
+          <div class="map-controls">
+            <button type="button" class="map-ctrl-btn" data-map="main" data-action="zoom-in" title="Acercar">+</button>
+            <button type="button" class="map-ctrl-btn" data-map="main" data-action="zoom-out" title="Alejar">−</button>
+            <button type="button" class="map-ctrl-btn" data-map="main" data-action="reset" title="Centrar">Centrar</button>
+          </div>
+        </div>
+
+        <div class="map-viewport">
+          <div class="gmap-overlay-chip">
+            <span class="dot-live"></span> Tráfico fluido en Ruta Principal
+          </div>
+
+          <svg id="main-route-map" class="gmap-svg" viewBox="0 0 900 380" role="img" aria-label="Mapa estilo Google Maps de la ruta principal">
+            <g id="main-map-camera" class="map-camera">
+              <!-- Fondo base mapa -->
+              <rect width="900" height="380" fill="#eef2f6"/>
+              <!-- Zonas verdes (parques) -->
+              <rect x="40" y="30" width="140" height="90" rx="14" fill="#d5ebd4"/>
+              <rect x="520" y="220" width="160" height="110" rx="18" fill="#d5ebd4"/>
+              <rect x="700" y="30" width="150" height="75" rx="12" fill="#d5ebd4"/>
+              <!-- Río / canal -->
+              <path d="M 0 325 Q 240 295, 450 330 T 900 305 L 900 380 L 0 380 Z" fill="#cde4ff"/>
+              <!-- Manzanas urbanas -->
+              <g fill="#e2e8f0">
+                <rect x="210" y="35" width="95" height="55" rx="6"/>
+                <rect x="330" y="35" width="110" height="55" rx="6"/>
+                <rect x="465" y="35" width="90" height="55" rx="6"/>
+                <rect x="210" y="130" width="95" height="65" rx="6"/>
+                <rect x="330" y="130" width="110" height="65" rx="6"/>
+                <rect x="40" y="160" width="135" height="95" rx="6"/>
+                <rect x="710" y="140" width="135" height="80" rx="6"/>
+              </g>
+              <!-- Calles secundarias -->
+              <g stroke="#ffffff" stroke-width="7" fill="none">
+                <path d="M 0 110 H 900"/>
+                <path d="M 0 215 H 900"/>
+                <path d="M 195 0 V 380"/>
+                <path d="M 318 0 V 380"/>
+                <path d="M 455 0 V 380"/>
+                <path d="M 695 0 V 380"/>
+              </g>
+              <!-- Avenidas principales -->
+              <g stroke="#f8fafc" stroke-width="13" fill="none">
+                <path d="M 40 270 L 230 215 L 455 170 L 695 120 L 845 95"/>
+              </g>
+              <!-- Etiquetas de calles -->
+              <g fill="#64748b" font-size="11" font-weight="600" font-family="Segoe UI, sans-serif">
+                <text x="65" y="104">Av. Los Alisos</text>
+                <text x="342" y="209">Av. Central</text>
+                <text x="530" y="104">Av. Palacios</text>
+                <text x="545" y="280">Parque Metropolitano</text>
+                <text x="720" y="352" fill="#2563eb">Río Rímac</text>
+              </g>
+
+              <!-- Rutas alternas (punteadas) -->
+              <path id="svg-alt-1" d="M 95 265 L 195 110 L 580 110 L 810 95" fill="none" stroke="#94a3b8" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round"/>
+              <path id="svg-alt-2" d="M 95 265 L 318 265 L 455 215 L 695 215 L 810 95" fill="none" stroke="#94a3b8" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round"/>
+
+              <!-- Ruta Principal destacada -->
+              <path id="svg-main-route" d="M 95 265 L 230 215 L 455 170 L 695 120 L 810 95" fill="none" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="svg-main-highlight" d="M 95 265 L 230 215 L 455 170 L 695 120 L 810 95" fill="none" stroke="#f97316" stroke-width="3" stroke-dasharray="10 10" stroke-linecap="round"/>
+
+              <!-- Paraderos intermedios -->
+              <g fill="#ffffff" stroke="#1d4ed8" stroke-width="3">
+                <circle cx="230" cy="215" r="6"/>
+                <circle cx="455" cy="170" r="6"/>
+                <circle cx="695" cy="120" r="6"/>
+              </g>
+
+              <!-- Pin de Origen -->
+              <g transform="translate(95, 265)">
+                <circle r="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="3"/>
+                <rect x="-48" y="16" width="96" height="22" rx="6" fill="#1e3a8a"/>
+                <text x="0" y="31" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">Origen</text>
+              </g>
+
+              <!-- Pin de Destino -->
+              <g transform="translate(810, 95)">
+                <path d="M0 -24 C-10 -24 -16 -17 -16 -9 C-16 2 0 14 0 14 C0 14 16 2 16 -9 C16 -17 10 -24 0 -24 Z" fill="#f97316" stroke="#ffffff" stroke-width="2.5"/>
+                <circle cy="-9" r="5" fill="#ffffff"/>
+                <rect x="-54" y="18" width="108" height="22" rx="6" fill="#f97316"/>
+                <text x="0" y="33" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">Destino Final</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PANTALLA 2: NOTIFICACIONES, RUTA ALTERNA Y MAPA POR SEGURIDAD    -->
+    <!-- ================================================================ -->
+    <section id="screen-2" class="screen" aria-label="Notificaciones y ruta por seguridad">
+      <div class="page-banner">
+        <div>
+          <h2>Notificaciones</h2>
+          <p>Alertas en tiempo real de obras, desvíos y seguridad en tu recorrido</p>
+        </div>
+        <span class="badge-orange">3 avisos activos</span>
+      </div>
+
+      <!-- Recuadro con Hoy, Ayer y 08 Dic -->
+      <div class="card notifications-card">
+        <div class="date-tabs" role="tablist" aria-label="Filtrar avisos por fecha">
+          <button class="date-tab active" type="button" data-date="hoy">Hoy</button>
+          <button class="date-tab" type="button" data-date="ayer">Ayer</button>
+          <button class="date-tab" type="button" data-date="08dic">08 Dic</button>
+        </div>
+
+        <div id="notifications-list" class="notifications-list">
+          <!-- Renderizado desde app.js -->
+        </div>
+      </div>
+
+      <!-- Abajo: Ruta alterna con recuadro de Ruta principal | Ruta alterna | Otra ruta alterna -->
+      <div class="card alt-compare-card">
+        <div class="card-header-row">
+          <h2>Ruta alterna</h2>
+          <span class="hint-text">Comparativa rápida ante el desvío en Avenida Palacios</span>
+        </div>
+
+        <div class="three-route-grid" id="safety-route-cards">
+          <button type="button" class="compare-route-box" data-safety-route="principal">
+            <span class="tag-warning">Con desvío</span>
+            <h3>Ruta principal</h3>
+            <p class="route-via">Vía Avenida Palacios</p>
+            <div class="route-metrics">
+              <span><strong>34 min</strong> (+10 min)</span>
+              <span>S/ 2.50</span>
+            </div>
+            <small>Tramo en construcción entre cdra. 4 y 6.</small>
+          </button>
+
+          <button type="button" class="compare-route-box active" data-safety-route="alterna1">
+            <span class="tag-safe">Recomendada por seguridad</span>
+            <h3>Ruta alterna</h3>
+            <p class="route-via">Vía Malecón Iluminado y Av. Sol</p>
+            <div class="route-metrics">
+              <span><strong>25 min</strong></span>
+              <span>S/ 2.80</span>
+            </div>
+            <small>100% iluminada, cámaras municipales y paraderos vigilados.</small>
+          </button>
+
+          <button type="button" class="compare-route-box" data-safety-route="alterna2">
+            <span class="tag-blue">Opción rápida</span>
+            <h3>Otra ruta alterna</h3>
+            <p class="route-via">Vía Corredor Expreso Norte</p>
+            <div class="route-metrics">
+              <span><strong>22 min</strong></span>
+              <span>S/ 3.20</span>
+            </div>
+            <small>Carril segregado, acceso directo y parada vigilada.</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Abajo: Mapa de Ruta por Seguridad -->
+      <div class="card map-card">
+        <div class="card-header-row">
+          <div>
+            <h2>Mapa — Ruta por seguridad</h2>
+            <p class="sub-caption" id="safety-map-caption">Desvío seguro activo: evita obras en Av. Palacios pasando por corredor vigilado.</p>
+          </div>
+          <div class="map-controls">
+            <button type="button" class="map-ctrl-btn" data-map="safety" data-action="zoom-in" title="Acercar">+</button>
+            <button type="button" class="map-ctrl-btn" data-map="safety" data-action="zoom-out" title="Alejar">−</button>
+            <button type="button" class="map-ctrl-btn" data-map="safety" data-action="reset" title="Centrar">Centrar</button>
+          </div>
+        </div>
+
+        <div class="map-viewport">
+          <div class="gmap-overlay-chip safe-chip">
+            <span class="dot-safe"></span> Zona vigilada • Iluminación alta • Sin obras
+          </div>
+
+          <svg id="safety-route-map" class="gmap-svg" viewBox="0 0 900 380" role="img" aria-label="Mapa de ruta por seguridad evitando construcción en Avenida Palacios">
+            <g id="safety-map-camera" class="map-camera">
+              <rect width="900" height="380" fill="#eef2f6"/>
+              <!-- Áreas verdes -->
+              <rect x="35" y="40" width="135" height="90" rx="14" fill="#d5ebd4"/>
+              <rect x="350" y="230" width="190" height="100" rx="16" fill="#d5ebd4"/>
+              <rect x="710" y="235" width="150" height="105" rx="14" fill="#d5ebd4"/>
+
+              <!-- Calles -->
+              <g stroke="#ffffff" stroke-width="8" fill="none">
+                <path d="M 0 105 H 900"/>
+                <path d="M 0 210 H 900"/>
+                <path d="M 0 305 H 900"/>
+                <path d="M 185 0 V 380"/>
+                <path d="M 435 0 V 380"/>
+                <path d="M 675 0 V 380"/>
+              </g>
+
+              <!-- Zona de obra en Avenida Palacios (alerta) -->
+              <rect x="385" y="72" width="185" height="66" rx="12" fill="rgba(249, 115, 22, 0.2)" stroke="#f97316" stroke-width="2.5" stroke-dasharray="6 4"/>
+              <text x="477" y="96" text-anchor="middle" fill="#c2410c" font-size="11.5" font-weight="800" font-family="Segoe UI, sans-serif">OBRA EN CURSO</text>
+              <text x="477" y="114" text-anchor="middle" fill="#9a3412" font-size="11" font-weight="600" font-family="Segoe UI, sans-serif">Av. Palacios (Desvío)</text>
+
+              <!-- Ruta principal bloqueada -->
+              <path id="safety-svg-principal" d="M 95 210 L 185 105 L 675 105 L 810 155" fill="none" stroke="#ef4444" stroke-width="5" stroke-dasharray="8 8" opacity="0.65"/>
+
+              <!-- Otra ruta alterna (inferior) -->
+              <path id="safety-svg-alterna2" d="M 95 210 L 185 305 L 675 305 L 810 155" fill="none" stroke="#94a3b8" stroke-width="5" stroke-dasharray="8 6"/>
+
+              <!-- Ruta segura recomendada (iluminada y vigilada) -->
+              <path id="safety-svg-alterna1" d="M 95 210 L 435 210 L 675 210 L 810 155" fill="none" stroke="#1d4ed8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M 95 210 L 435 210 L 675 210 L 810 155" fill="none" stroke="#60a5fa" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/>
+
+              <!-- Puntos de seguridad (escudos / cámaras) -->
+              <g transform="translate(260, 210)">
+                <circle r="13" fill="#1e3a8a" stroke="#ffffff" stroke-width="2.5"/>
+                <text x="0" y="4" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">★</text>
+                <text x="0" y="-20" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">Módulo Serenazgo</text>
+              </g>
+              <g transform="translate(555, 210)">
+                <circle r="13" fill="#1e3a8a" stroke="#ffffff" stroke-width="2.5"/>
+                <text x="0" y="4" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">★</text>
+                <text x="0" y="-20" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">Corredor Iluminado</text>
+              </g>
+
+              <!-- Origen y destino -->
+              <g transform="translate(95, 210)">
+                <circle r="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="3"/>
+                <text x="0" y="29" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="700">Tu ubicación</text>
+              </g>
+              <g transform="translate(810, 155)">
+                <path d="M0 -24 C-10 -24 -16 -17 -16 -9 C-16 2 0 14 0 14 C0 14 16 2 16 -9 C16 -17 10 -24 0 -24 Z" fill="#f97316" stroke="#ffffff" stroke-width="2.5"/>
+                <circle cy="-9" r="5" fill="#ffffff"/>
+                <text x="0" y="30" text-anchor="middle" fill="#c2410c" font-size="11" font-weight="700">Destino Seguro</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PANTALLA 3: TIEMPO, FILTRO Y BUSCAR MÁS RUTAS ALTERNAS           -->
+    <!-- ================================================================ -->
+    <section id="screen-3" class="screen" aria-label="Tiempos de viaje y filtro de rutas">
+      <div class="page-banner">
+        <div>
+          <h2>Tiempo</h2>
+          <p>Compara la duración estimada y personaliza tu trayecto según tiempo, costo y vehículo</p>
+        </div>
+        <span class="badge-blue">Actualizado hace 1 min</span>
+      </div>
+
+      <!-- Recuadro de Ruta principal y Rutas alternas -->
+      <div class="card time-summary-card">
+        <div class="time-compare-grid">
+          <div class="time-box main-time-box">
+            <span class="time-tag-orange">Ruta principal</span>
+            <h3>Línea Azul 104 — Directo</h3>
+            <div class="big-minutes">24 <span>min</span></div>
+            <p>Salida en 4 min • Parada accesible • Tráfico ligero</p>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill fill-orange" style="width: 65%;"></div>
+            </div>
+          </div>
+
+          <div class="time-box alt-time-box">
+            <span class="time-tag-blue">Rutas alternas</span>
+            <ul class="alt-time-list">
+              <li>
+                <div>
+                  <strong>Alterna A — Av. Sol (Bus Accesible)</strong>
+                  <small>Sin transbordos • S/ 2.80</small>
+                </div>
+                <span class="min-pill">25 min</span>
+              </li>
+              <li>
+                <div>
+                  <strong>Alterna B — Corredor Expreso Norte</strong>
+                  <small>Carril exclusivo • S/ 3.20</small>
+                </div>
+                <span class="min-pill fast">19 min</span>
+              </li>
+              <li>
+                <div>
+                  <strong>Alterna C — Ruta Económica Sur</strong>
+                  <small>Paradas frecuentes • S/ 1.80</small>
+                </div>
+                <span class="min-pill">33 min</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel de Filtro: Tiempo, Costo, Tipo de vehículo -->
+      <div class="card filter-card">
+        <div class="card-header-row">
+          <h2>Filtro</h2>
+          <button id="btn-reset-filters" class="btn-outline-sm" type="button">Restablecer</button>
+        </div>
+
+        <form id="route-filter-form" class="filter-grid">
+          <div class="filter-group">
+            <label for="filter-time">Tiempo máximo: <strong id="filter-time-val">35 min</strong></label>
+            <input type="range" id="filter-time" min="15" max="60" step="5" value="35" />
+            <div class="range-limits">
+              <span>15 min</span>
+              <span>60 min</span>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-cost">Costo máximo: <strong id="filter-cost-val">S/ 4.00</strong></label>
+            <input type="range" id="filter-cost" min="1.5" max="8" step="0.5" value="4" />
+            <div class="range-limits">
+              <span>S/ 1.50</span>
+              <span>S/ 8.00</span>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-vehicle">Tipo de vehículo</label>
+            <select id="filter-vehicle">
+              <option value="todos">Todos los vehículos</option>
+              <option value="bus-accesible">Bus accesible (Silla de ruedas)</option>
+              <option value="bus-regular">Bus urbano regular</option>
+              <option value="corredor">Corredor expreso</option>
+              <option value="minibus">Minibús rápido</option>
+            </select>
+          </div>
+        </form>
+
+        <!-- Abajo: Buscar más rutas alternas -->
+        <div class="search-more-wrap">
+          <button id="btn-search-more" class="btn-search-more" type="button">
+            Buscar más rutas alternas
+          </button>
+        </div>
+      </div>
+
+      <!-- Resultados de rutas alternas encontradas -->
+      <div class="card results-alt-card">
+        <div class="card-header-row">
+          <h2>Resultados de rutas alternas</h2>
+          <span id="results-count" class="badge-blue">5 rutas disponibles</span>
+        </div>
+        <div id="filtered-routes-list" class="filtered-routes-list">
+          <!-- Renderizado desde app.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
